@@ -1,0 +1,88 @@
+#include <iostream>
+#include <string>
+#include <map>
+#include <vector>
+#include <cassert>
+
+using namespace std;
+
+class Fruit {
+public:
+    string name;
+    int price;
+
+    Fruit() {
+        name = "";
+        price = 0;
+    }
+
+    Fruit(string n, int p) {
+        name = n;
+        price = p;
+    }
+};
+
+class Purchase {
+public:
+    Fruit fruit;
+    int quantity;
+
+    Purchase(Fruit f, int q) : fruit(f), quantity(q) {}
+
+    int totalPrice() const {
+        return fruit.price * quantity;
+    }
+};
+
+int main() {
+    map<string, Fruit> fruitDB;
+    fruitDB["りんご"] = Fruit("りんご", 120);
+    fruitDB["バナナ"] = Fruit("バナナ", 80);
+    fruitDB["みかん"] = Fruit("みかん", 100);
+    fruitDB["ぶどう"] = Fruit("ぶどう", 200);
+
+    vector<Purchase> cart;
+    string name;
+    int quantity;
+
+    cout << "== フルーツ購入サイト ==" << endl;
+    cout << "購入可能フルーツ：りんご、バナナ、みかん、ぶどう" << endl;
+    cout << "購入したいフルーツがない時「end」と入力してください。" << endl;
+
+    while (true) {
+        cout << "果物の名前を入力: ";
+        cin >> name;
+        if (name == "end") break;
+
+        if (fruitDB.find(name) == fruitDB.end()) {
+            cerr << "指定した果物は存在しません。" << endl;
+            continue;
+        }
+
+        cout << "個数を入力: ";
+        cin >> quantity;
+
+        try {
+            if (quantity <= 0) throw invalid_argument("個数は1以上でなければなりません。");
+        }
+        catch (exception& e) {
+            cerr << "エラー: " << e.what() << endl;
+            continue;
+        }
+
+        cart.push_back(Purchase(fruitDB[name], quantity));
+    }
+
+    int total = 0;
+    cout << "\n=== 購入明細 ===" << endl;
+    for (const auto& p : cart) {
+        cout << p.fruit.name << " × " << p.quantity << " = " << p.totalPrice() << "円" << endl;
+        total += p.totalPrice();
+    }
+
+    cout << "合計金額: " << total << "円" << endl;
+
+    assert(total >= 0);
+
+    return 0;
+}
